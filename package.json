@@ -1,0 +1,18 @@
+{
+  "name": "lab6-url-shortener",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+"scripts": {
+  "start": "node src/server.js",
+  "lint:api": "npx @redocly/cli lint openapi.yaml"
+},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg-promise": "^12.9.0"
+  }
+}
