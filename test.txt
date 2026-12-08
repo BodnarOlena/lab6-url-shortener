@@ -1,0 +1,157 @@
+Команди curl, згенеровані Swagger UI (http://localhost:8080/docs) під час тестування.
+Для Windows PowerShell використовуйте curl.exe замість curl.
+
+==================== GET /health ====================
+
+# 200 — сервер і база працюють
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: application/json'
+
+# 503 — та сама команда після `docker compose stop db`
+curl -X 'GET' \
+  'http://localhost:8080/health' \
+  -H 'accept: application/json'
+
+==================== POST /api/links ====================
+
+# 201 — код генерує сервер
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://expressjs.com/en/5x/api.html"
+}'
+
+# 201 — власний alias
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://www.postgresql.org/docs/",
+  "alias": "pg-docs"
+}'
+
+# 409 — alias уже зайнятий
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.org/",
+  "alias": "pg-docs"
+}'
+
+# 400 — передано не адресу
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "javascript:alert(1)"
+}'
+
+# 400 — alias неправильного формату
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.org/",
+  "alias": "a b"
+}'
+
+# 400 — зарезервований alias
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.org/",
+  "alias": "docs"
+}'
+
+# 400 — спроба передати поле, яке формує сервер
+curl -X 'POST' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.org/",
+  "clicks": 1000
+}'
+
+==================== GET /api/links ====================
+
+# 200
+curl -X 'GET' \
+  'http://localhost:8080/api/links' \
+  -H 'accept: application/json'
+
+==================== GET /api/links/{code} ====================
+
+# 200
+curl -X 'GET' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: application/json'
+
+# 404
+curl -X 'GET' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: application/json'
+
+==================== PATCH /api/links/{code} ====================
+
+# 200
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://www.postgresql.org/docs/17/"
+}'
+
+# 400
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "not a url"
+}'
+
+# 404
+curl -X 'PATCH' \
+  'http://localhost:8080/api/links/nope123' \
+  -H 'accept: application/json' \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "url": "https://example.org/"
+}'
+
+==================== GET /{code} ====================
+Swagger UI автоматично йде за перенаправленням на чужий сайт і показує
+"Failed to fetch" (CORS), тому 302 перевірено командою curl -i.
+
+# 302 — у відповіді заголовки Location і Cache-Control: no-store
+curl -i -X 'GET' \
+  'http://localhost:8080/pg-docs'
+
+# 404
+curl -X 'GET' \
+  'http://localhost:8080/nope123' \
+  -H 'accept: */*'
+
+==================== DELETE /api/links/{code} ====================
+
+# 204
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*'
+
+# 404 — повторне видалення
+curl -X 'DELETE' \
+  'http://localhost:8080/api/links/pg-docs' \
+  -H 'accept: */*'
